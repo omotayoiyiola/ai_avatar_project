@@ -1,0 +1,29 @@
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python venvs (anywhere)
+**/venv/
+**/.venv/
+backend/venv/
+
+# Node
+**/node_modules/
+frontend/node_modules/
+
+# Chroma cache
+backend/chroma_store/
+
+# Py caches
+**/__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+
+# Env files
+.env
+backend/.env
+frontend/.env 
+
