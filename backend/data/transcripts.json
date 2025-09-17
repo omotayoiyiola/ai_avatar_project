@@ -1,0 +1,60 @@
+{
+  "qa": [
+    {
+      "question": "What is this e-commerce app and who is it for?",
+      "answer": "It’s a two-sided marketplace that connects buyers and verified sellers. Buyers can browse, search, and purchase products with buyer protection by default. Sellers get tools to list items, manage inventory and orders, run promotions, and receive payouts after delivery is confirmed. Payments are held in escrow until delivery to protect buyers from non-shipment or misrepresentation. The platform supports web and mobile, integrates major payment providers, and offers shipping partners for label purchase and end-to-end tracking. All activity is auditable through order timelines and notifications."
+    },
+    {
+      "question": "How does the escrow flow work from payment to payout?",
+      "answer": "When a buyer checks out, we authorize and capture the payment into an escrow wallet assigned to the order. The seller is notified to ship and must upload a carrier label or tracking number. Funds remain locked until we receive a delivery event from the carrier API or the buyer taps “Item received.” If no action is taken, we auto-release funds X days after the carrier marks delivered, unless a dispute is opened. If a return is approved, the escrow is partially or fully refunded depending on the outcome. Payouts are then sent to the seller’s connected bank via our PSP (e.g., Stripe Connect, Paystack, or Adyen)."
+    },
+    {
+      "question": "What is the order lifecycle?",
+      "answer": "Orders move through discrete states: CREATED → PAID (escrowed) → FULFILLMENT_PENDING → SHIPPED (tracking attached) → OUT_FOR_DELIVERY → DELIVERED → FUNDS_RELEASED. If the buyer reports an issue, the order enters DISPUTED and the funds stay locked. Approved returns move to RETURN_AUTHORIZED → RETURN_IN_TRANSIT → RETURN_RECEIVED → REFUNDED. Cancellations before shipment return the full escrow to the buyer. All state changes are written to an immutable timeline for audit and support."
+    },
+    {
+      "question": "How are returns and refunds handled?",
+      "answer": "Buyers can request a return within the policy window (e.g., 7–14 days after delivery). We collect evidence (photos, messages) and share it with the seller. If approved, a prepaid return label is generated and the escrow remains locked. Once the seller scans and receives the item back in acceptable condition, we issue a full or partial refund from escrow. If the return is denied, the case escalates to support and the funds are released if the seller’s position is upheld. Automatic outcomes are available for clear-cut cases (wrong item, no delivery)."
+    },
+    {
+      "question": "How does the product boost feature work for sellers?",
+      "answer": "Boost lets sellers promote listings in search, category pages, and recommendations. We support CPC and CPM bidding models with a lightweight auction and a quality score (listing relevance, rating, fulfillment speed). Sellers set a daily budget and max bid; spend is throttled to avoid overshoot. Real-time dashboards show impressions, clicks, CTR, average CPC/CPM, ROAS, and attributed conversions. Fraud filters remove invalid clicks and repeated self-traffic. When the budget is exhausted or the campaign ends, the listing returns to organic ranking."
+    },
+    {
+      "question": "How are fees, commissions, and payouts calculated?",
+      "answer": "The buyer pays item price + shipping + tax. We take a marketplace commission on the item price (e.g., 8–12%) plus a payment processing fee from the PSP. Boost spend (if any) is billed separately. After delivery or dispute resolution, the seller receives net proceeds: item price minus marketplace commission and PSP fees, plus shipping reimbursement if the buyer paid shipping. Payouts batch on a rolling schedule (e.g., T+2 business days) to the seller’s connected account. Detailed payout reports export to CSV for bookkeeping."
+    },
+    {
+      "question": "What seller onboarding and verification do you require?",
+      "answer": "We perform KYC/KYB via the PSP: legal name, government ID or business documents, beneficial owners, and bank account verification. We also verify contact info, inventory authenticity (for sensitive categories), and require a return address. New sellers may have longer reserve periods or lower listing limits until they build a history of on-time shipping and good ratings. Policy violations lead to holds, delisting, or removal."
+    },
+    {
+      "question": "How does shipping and tracking work?",
+      "answer": "Sellers can buy labels in-app or enter third-party tracking. We integrate with major carriers (e.g., UPS, FedEx, DHL) and poll webhooks for scan events. Buyers see real-time tracking, ETA, and proof-of-delivery photos where supported. Lost or damaged shipments can be insured and claims initiated directly from the order timeline. Delivery events automatically move the order to DELIVERED and start the release window for escrow."
+    },
+    {
+      "question": "How does search and ranking work?",
+      "answer": "Organic ranking blends text relevance (title, attributes), behavioral signals (CTR, conversion rate), fulfillment reliability, price competitiveness, and seller rating. Boost placements are clearly labeled and inserted based on bid × quality score. We use typo tolerance and synonyms, and allow filters for price, location, shipping speed, and condition. Category pages and home feed use a mix of personalization and trend signals, with strict guardrails to prevent echo-chambers."
+    },
+    {
+      "question": "How do you prevent fraud and protect buyers?",
+      "answer": "Payment risk scoring and velocity checks run at checkout. New or high-risk sellers have reserves and smaller payout limits. Device fingerprinting and IP reputation reduce multi-account abuse. Messages and listings pass content safety checks to catch prohibited items. Escrow ensures sellers can’t withdraw funds before delivery, and disputes pause release. Chargebacks are handled with evidence packages: tracking, photos, and message history."
+    },
+    {
+      "question": "What analytics do sellers get?",
+      "answer": "Sellers can track traffic (impressions, clicks), conversion funnel, top search queries, and cohort-level retention. Inventory reports flag low-stock and outliers on price or return rate. Boost dashboards show spend, CPC/CPM, ROAS, and assisted conversions. Payout and tax reports are exportable and filterable by date range and SKU. Alerts notify sellers about sudden drops in conversion or spikes in cancellations."
+    },
+    {
+      "question": "What does the data model look like at a high level?",
+      "answer": "Core entities include User, SellerProfile, Product, Listing, Cart, Order, PaymentIntent, EscrowLedger, Shipment, Dispute, Payout, and AdCampaign. Orders reference one or more line items and a single escrow ledger entry. All state transitions append to an OrderEvent table for auditability. We index by user, seller, order status, and updated_at for fast dashboards. Media (photos, proofs) are stored in object storage with signed URLs."
+    },
+    {
+      "question": "How do third-party systems integrate?",
+      "answer": "We expose REST/GraphQL APIs for catalog sync, order ingestion, and inventory updates. Webhooks notify partners on ORDER_PAID, SHIPPED, DELIVERED, DISPUTED, REFUNDED, and PAYOUT_SENT. OAuth-based seller apps can manage listings and campaigns from external tools. Rate limits and idempotency keys protect APIs; retries use exponential backoff. API docs include examples and test sandboxes."
+    },
+    {
+      "question": "What are performance and reliability targets?",
+      "answer": "Median API latency targets are <150 ms for reads and <250 ms for writes under normal load. We horizontally scale stateless services behind a gateway, cache hot reads, and queue long-running tasks (label purchase, report generation). Payment and order write paths are strictly idempotent. Observability includes distributed tracing, structured logs, alerting on SLIs, and automated rollbacks. We run chaos tests on escrow release and dispute flows to ensure funds safety."
+    }
+  ]
+}

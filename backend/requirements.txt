@@ -1,0 +1,7 @@
+flask
+langchain
+chromadb
+openai
+python-dotenv
+requests
+langchain_community
